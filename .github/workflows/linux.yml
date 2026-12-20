@@ -1,12 +1,21 @@
 name: Linux package
 on:
   workflow_dispatch:
+    inputs:
+      stage:
+        type: boolean
+        description: Stage an alpha release for review
+        default: false
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: 2
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -37,7 +46,7 @@ jobs:
           path: target/dist/spigot-linux-x86_64.tar.gz
           if-no-files-found: error
   stage:
-    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    if: inputs.stage && github.ref == 'refs/heads/main'
     needs: build
     permissions:
       contents: write
@@ -51,8 +60,9 @@ jobs:
           curl --proto '=https' -fsSL https://github.com/Hexadecimall/ghx/releases/download/dev/ghx-linux-x86_64 -o ghx
           echo '469b6c125cbe19b6875eef9f3019452dcbb3e91f2a72afc27f98654b5f5f5248  ghx' | sha256sum -c -
           chmod +x ghx
-      - name: Stage for private inspection
+      - name: Stage a draft for inspection
         env:
           GHX_TOKEN: ${{ github.token }}
         run: |
-          ./ghx release create "check-$GITHUB_RUN_ID" spigot-linux-x86_64.tar.gz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Private package check" --notes "$GITHUB_SHA"
+          sha256sum spigot-linux-x86_64.tar.gz | tee linux.sha256
+          ./ghx release create v0.1.0-alpha.1 spigot-linux-x86_64.tar.gz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "Spigot 0.1.0 alpha 1" --notes-file linux.sha256
