@@ -25,3 +25,34 @@ jobs:
           target/release/spigot --help
           target/release/spigot --json settings list
           python3 scripts/package.py
+      - name: Check runtime dependencies
+        run: |
+          for file in target/release/spigot target/release/spigot-ui; do
+            ldd "$file" | tee deps.txt
+            if grep -q 'not found' deps.txt; then exit 1; fi
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux
+          path: target/dist/spigot-linux-x86_64.tar.gz
+          if-no-files-found: error
+  stage:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: linux
+      - name: Verify release tool
+        run: |
+          curl --proto '=https' -fsSL https://github.com/Hexadecimall/ghx/releases/download/dev/ghx-linux-x86_64 -o ghx
+          echo '469b6c125cbe19b6875eef9f3019452dcbb3e91f2a72afc27f98654b5f5f5248  ghx' | sha256sum -c -
+          chmod +x ghx
+      - name: Stage for private inspection
+        env:
+          GHX_TOKEN: ${{ github.token }}
+        run: |
+          ./ghx release create "check-$GITHUB_RUN_ID" spigot-linux-x86_64.tar.gz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Private package check" --notes "$GITHUB_SHA"

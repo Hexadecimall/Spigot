@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/spigot-core",
+    "crates/spigot-cli",
+    "crates/spigot-ui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Compatibility-layer manager, bottle manager, and launcher for Linux and macOS (WineCX, Wine, Proton, GPTK, Barrel's Wine, SpigotW)"
+
+[workspace.dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
+

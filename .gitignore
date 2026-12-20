@@ -14,3 +14,5 @@
 *.dmg
 .idea/
 .vscode/
+
+/SPEC.md
