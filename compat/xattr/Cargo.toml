@@ -1,0 +1,10 @@
+[package]
+name = "xattr"
+version = "0.2.4"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Expose the current xattr setter for the older async archive dependency"
+
+[dependencies]
+upstream = { package = "xattr", version = "1.7" }

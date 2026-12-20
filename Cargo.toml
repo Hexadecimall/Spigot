@@ -27,3 +27,4 @@ codegen-units = 1
 
 [patch.crates-io]
 grid = { path = "compat/grid" }
+xattr = { path = "compat/xattr" }
