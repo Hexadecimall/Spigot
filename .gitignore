@@ -1,0 +1,16 @@
+/target
+.DS_Store
+/dist
+/.spigot
+/.env*
+*.log
+*.pem
+*.key
+*.p12
+*.mobileprovision
+*.tar.gz
+*.zip
+*.app/
+*.dmg
+.idea/
+.vscode/

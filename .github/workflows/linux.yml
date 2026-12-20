@@ -1,0 +1,27 @@
+name: Linux package
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libfontconfig1-dev libxcb1-dev libx11-xcb-dev libxcb-xkb-dev libxcb-shape0-dev libxcb-xfixes0-dev libxcb-render0-dev libxcb-randr0-dev libasound2-dev libvulkan-dev libssl-dev pkg-config clang cmake libsqlite3-dev
+          rustup update stable --no-self-update
+          rustup default stable
+      - name: Build, test and package
+        run: |
+          export RUSTFLAGS="--remap-path-prefix=$HOME=/local --remap-path-prefix=$PWD=/src"
+          cargo build --locked --release
+          cargo test --locked --release --workspace
+          target/release/spigot --help
+          target/release/spigot --json settings list
+          python3 scripts/package.py
